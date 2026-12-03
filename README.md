@@ -132,4 +132,4 @@ See [`docs/Plan.md`](docs/Plan.md) for the development roadmap and architectural
 
 ## License
 
-License not yet selected. See the project repository for future licensing information.
+MIT License. See [`LICENSE`](LICENSE) for more information.
