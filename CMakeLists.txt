@@ -7,6 +7,8 @@ project(Forge
     LANGUAGES CXX
 )
 
+include(GNUInstallDirs)
+
 # --------------------------------------------------
 # C++ configuration
 # --------------------------------------------------
