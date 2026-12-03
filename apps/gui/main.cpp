@@ -6,8 +6,7 @@
 #include <QMainWindow>
 #include <QString>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char *argv[]) {
     QApplication application(argc, argv);
 
     QMainWindow window;
@@ -15,17 +14,11 @@ int main(int argc, char* argv[])
     const auto version = forge::version();
 
     const QString versionText = QString::fromLatin1(
-        version.data(),
-        static_cast<qsizetype>(version.size())
-    );
+        version.data(), static_cast<qsizetype>(version.size()));
 
-    window.setWindowTitle(
-        QStringLiteral("Forge %1").arg(versionText)
-    );
+    window.setWindowTitle(QStringLiteral("Forge %1").arg(versionText));
 
-    auto* label = new QLabel(
-        QStringLiteral("Forge development environment")
-    );
+    auto *label = new QLabel(QStringLiteral("Forge development environment"));
 
     label->setAlignment(Qt::AlignCenter);
 

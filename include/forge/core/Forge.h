@@ -3,8 +3,7 @@
 
 #include <string_view>
 
-namespace forge
-{
+namespace forge {
     [[nodiscard]]
     std::string_view version() noexcept;
 }
