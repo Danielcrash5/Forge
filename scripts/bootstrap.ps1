@@ -97,14 +97,28 @@ if (-not $Python) { throw "Python wurde installiert, aber python.exe ist nicht i
 $QtRoot = $null
 $MingwRoot = $null
 
+Write-Step "Installiere aqtinstall $AqtVersion"
+& $Python -m pip install --user "aqtinstall==$AqtVersion"
+if ($LASTEXITCODE -ne 0) { throw "aqtinstall konnte nicht installiert werden." }
+
+# The compiler is required for CLI-only and GUI builds alike.
+$MingwRoot = Find-MingwRoot $ToolRoot
+if ($Force -or -not $MingwRoot) {
+    Write-Step "Ermittle das passende MinGW 15.1 Paket aus dem Qt-Repository"
+    $toolList = & $Python -m aqt list-tool windows desktop 2>&1 | Out-String
+    $variantMatch = [regex]::Match($toolList, "qt\.tools\.win64_mingw1510")
+    if (-not $variantMatch.Success) {
+        throw "aqt list-tool lieferte kein Qt-MinGW-15.1-Paket. Ausgabe: $toolList"
+    }
+
+    $variant = $variantMatch.Value
+    & $Python -m aqt install-tool --outputdir $QtInstallRoot windows desktop tools_mingw $variant
+    if ($LASTEXITCODE -ne 0) { throw "MinGW 15.1 konnte nicht über das Qt-Repository installiert werden." }
+    $MingwRoot = Find-MingwRoot $QtInstallRoot
+}
+
 if (-not $SkipGui) {
-    Write-Step "Installiere aqtinstall $AqtVersion"
-    & $Python -m pip install --user "aqtinstall==$AqtVersion"
-    if ($LASTEXITCODE -ne 0) { throw "aqtinstall konnte nicht installiert werden." }
-
     $QtRoot = Find-QtRoot $QtInstallRoot
-    $MingwRoot = Find-MingwRoot $ToolRoot
-
     if ($Force -or -not $QtRoot) {
         Write-Step "Installiere Qt $QtVersion (MinGW x64)"
         & $Python -m aqt install-qt --outputdir $QtInstallRoot windows desktop $QtVersion win64_mingw
@@ -114,34 +128,21 @@ if (-not $SkipGui) {
         $QtRoot = Find-QtRoot $QtInstallRoot
     }
 
-    if ($Force -or -not $MingwRoot) {
-        Write-Step "Ermittle das passende MinGW 15.1 Paket aus dem Qt-Repository"
-        $toolList = & $Python -m aqt list-tool windows desktop 2>&1 | Out-String
-        $variantMatch = [regex]::Match($toolList, "qt\.tools\.win64_mingw1510")
-        if (-not $variantMatch.Success) {
-            throw "aqt list-tool lieferte kein Qt-MinGW-15.1-Paket. Ausgabe: $toolList"
-        }
-
-        $variant = $variantMatch.Value
-        & $Python -m aqt install-tool --outputdir $QtInstallRoot windows desktop tools_mingw $variant
-        if ($LASTEXITCODE -ne 0) { throw "MinGW 15.1 konnte nicht über das Qt-Repository installiert werden." }
-        $MingwRoot = Find-MingwRoot $QtInstallRoot
-    }
-
     if (-not $QtRoot) { throw "Qt6Config.cmake wurde nach der Installation nicht gefunden." }
-    if (-not $MingwRoot) { throw "g++.exe wurde nach der Installation nicht gefunden." }
-
-    foreach ($tool in @("g++.exe", "gcc.exe", "windres.exe", "ar.exe")) {
-        if (-not (Test-Path (Join-Path $MingwRoot "bin\$tool"))) {
-            throw "Erforderliches MinGW-Werkzeug fehlt: $MingwRoot\bin\$tool"
-        }
-    }
-
-    Write-Host "Qt:    $QtRoot"
-    Write-Host "MinGW: $MingwRoot"
-    & (Join-Path $MingwRoot "bin\g++.exe") --version
-    if ($LASTEXITCODE -ne 0) { throw "MinGW-Compiler lässt sich nicht starten." }
 }
+
+if (-not $MingwRoot) { throw "g++.exe wurde nach der Installation nicht gefunden." }
+
+foreach ($tool in @("g++.exe", "gcc.exe", "windres.exe", "ar.exe")) {
+    if (-not (Test-Path (Join-Path $MingwRoot "bin\\$tool"))) {
+        throw "Erforderliches MinGW-Werkzeug fehlt: $MingwRoot\\bin\\$tool"
+    }
+}
+
+Write-Host "MinGW: $MingwRoot"
+& (Join-Path $MingwRoot "bin\\g++.exe") --version
+if ($LASTEXITCODE -ne 0) { throw "MinGW-Compiler lässt sich nicht starten." }
+if (-not $SkipGui) { Write-Host "Qt:    $QtRoot" }
 
 Write-Step "Erzeuge lokale CMakeUserPresets.json"
 $userPresetPath = Join-Path $ForgeRoot "CMakeUserPresets.json"
@@ -153,9 +154,9 @@ $cacheVariables = [ordered]@{
     FORGE_BUILD_GUI = $guiValue
 }
 
+$cacheVariables["FORGE_MINGW_ROOT"] = ($MingwRoot -replace "\\\\", "/")
 if (-not $SkipGui) {
-    $cacheVariables["FORGE_MINGW_ROOT"] = ($MingwRoot -replace "\\", "/")
-    $cacheVariables["CMAKE_PREFIX_PATH"] = ($QtRoot -replace "\\", "/")
+    $cacheVariables["CMAKE_PREFIX_PATH"] = ($QtRoot -replace "\\\\", "/")
 }
 
 $userPresets = [ordered]@{
@@ -169,7 +170,7 @@ $userPresets = [ordered]@{
         }
     )
 }
-$userPresets | ConvertTo-Json -Depth 10 | Set-Content -Path $userPresetPath -Encoding UTF8
+[System.IO.File]::WriteAllText($userPresetPath, ($userPresets | ConvertTo-Json -Depth 10), [System.Text.UTF8Encoding]::new($false))
 
 Write-Host "Lokale Konfiguration geschrieben: $userPresetPath"
 
