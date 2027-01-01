@@ -223,8 +223,8 @@ The CLI must expose the same core functionality as the GUI wherever appropriate.
 - [ ] Finalize CMake targets.
 - [ ] Add Windows Debug and Release presets.
 - [ ] Add Linux build configuration.
-- [ ] Integrate CTest.
-- [ ] Integrate GoogleTest and GoogleMock.
+- [x] Integrate CTest.
+- [x] Integrate GoogleTest and GoogleMock.
 - [ ] Establish compiler warning policies.
 - [ ] Add clang-tidy CI job.
 - [ ] Add clang-format CI validation.
@@ -348,12 +348,6 @@ AddressSanitizer and UndefinedBehaviorSanitizer should be used where supported.
 
 ## 12. Current Milestone
 
-The immediate objective is to establish a reproducible CMake build for Windows with:
+Phase 0 is complete: the Windows CLI and GUI build has been verified.
 
-- MinGW-w64 15.1.
-- Qt 6.12.1.
-- CMake.
-- Ninja.
-- C++20.
-
-Both CLI and GUI must compile and start successfully before additional dependencies are introduced.
+The current focus is Phase 1 – Build and Test Infrastructure. CTest, GoogleTest and GoogleMock are integrated, and the first unit test covers the public Forge version API. Remaining Phase 1 work includes Linux build configuration, CI validation, formatting and static-analysis checks, and Doxygen documentation.
