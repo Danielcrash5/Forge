@@ -221,7 +221,8 @@ The CLI must expose the same core functionality as the GUI wherever appropriate.
 ### Phase 1 – Build and Test Infrastructure
 
 - [ ] Finalize CMake targets.
-- [ ] Add Windows Debug and Release presets.
+- [x] Add Windows Debug and Release presets.
+- [ ] Add reproducible Windows developer bootstrap script.
 - [ ] Add Linux build configuration.
 - [x] Integrate CTest.
 - [x] Integrate GoogleTest and GoogleMock.
@@ -350,4 +351,4 @@ AddressSanitizer and UndefinedBehaviorSanitizer should be used where supported.
 
 Phase 0 is complete: the Windows CLI and GUI build has been verified.
 
-The current focus is Phase 1 – Build and Test Infrastructure. CTest, GoogleTest and GoogleMock are integrated, and the first unit test covers the public Forge version API. Remaining Phase 1 work includes Linux build configuration, CI validation, formatting and static-analysis checks, and Doxygen documentation.
+The current focus is Phase 1 – Build and Test Infrastructure. CTest, GoogleTest and GoogleMock are integrated, and the first unit test covers the public Forge version API. A Windows bootstrap script is under development to provision the toolchain on clean machines. Remaining Phase 1 work includes validating that bootstrap on a clean Windows system, Linux build configuration, CI validation, formatting and static-analysis checks, and Doxygen documentation.
