@@ -55,7 +55,7 @@ function Find-QtRoot([string]$Root) {
 
     if (-not $config) { return $null }
 
-    $qtRoot = Split-Path (Split-Path (Split-Path $config.FullName -Parent) -Parent) -Parent
+    $qtRoot = $config.Directory.Parent.Parent.Parent.FullName
     return (Resolve-Path $qtRoot).Path
 }
 
@@ -84,6 +84,12 @@ Install-WinGetPackage "Python.Python.3.12" "Python 3.12"
 if (-not (Get-CommandPath "cmake")) { throw "CMake ist nach der Installation nicht im PATH." }
 if (-not (Get-CommandPath "ninja")) { throw "Ninja ist nach der Installation nicht im PATH." }
 if (-not (Get-CommandPath "git")) { throw "Git ist nach der Installation nicht im PATH." }
+
+$cmakeVersion = (& cmake --version | Select-Object -First 1)
+if ($cmakeVersion -notmatch "version\s+(\d+)\.(\d+)") { throw "CMake-Version konnte nicht erkannt werden: $cmakeVersion" }
+if ([int]$Matches[1] -lt 3 -or ([int]$Matches[1] -eq 3 -and [int]$Matches[2] -lt 25)) {
+    throw "Forge benötigt CMake 3.25 oder neuer. Gefunden: $cmakeVersion"
+}
 
 $Python = Get-CommandPath "python"
 if (-not $Python) { throw "Python wurde installiert, aber python.exe ist nicht im PATH." }
@@ -133,6 +139,8 @@ if (-not $SkipGui) {
 
     Write-Host "Qt:    $QtRoot"
     Write-Host "MinGW: $MingwRoot"
+    & (Join-Path $MingwRoot "bin\g++.exe") --version
+    if ($LASTEXITCODE -ne 0) { throw "MinGW-Compiler lässt sich nicht starten." }
 }
 
 Write-Step "Erzeuge lokale CMakeUserPresets.json"
