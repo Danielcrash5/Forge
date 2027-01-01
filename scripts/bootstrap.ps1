@@ -13,7 +13,7 @@ $ToolRoot = Join-Path $ForgeRoot ".forge\toolchain\windows"
 $QtInstallRoot = Join-Path $ToolRoot "qt"
 $BuildRoot = Join-Path $ForgeRoot "out\build\windows-debug-local"
 $QtVersion = "6.12.1"
-$AqtVersion = "3.3.1"
+$AqtVersion = "3.3.0"
 
 function Write-Step([string]$Message) {
     Write-Host ""
