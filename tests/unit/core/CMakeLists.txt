@@ -5,7 +5,12 @@ add_executable(forge_core_tests
 target_link_libraries(forge_core_tests
     PRIVATE
         Forge::Core
-        GTest::gtest_main
+        GTest::gmock_main
+)
+
+target_compile_definitions(forge_core_tests
+    PRIVATE
+        FORGE_EXPECTED_VERSION="${PROJECT_VERSION}"
 )
 
 forge_enable_warnings(forge_core_tests)
