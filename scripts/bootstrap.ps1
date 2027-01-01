@@ -139,6 +139,7 @@ foreach ($tool in @("g++.exe", "gcc.exe", "windres.exe", "ar.exe")) {
     }
 }
 
+$env:Path = (Join-Path (Join-Path $MingwRoot "bin") "") + ";" + $env:Path
 Write-Host "MinGW: $MingwRoot"
 & (Join-Path (Join-Path $MingwRoot "bin") "g++.exe") --version
 if ($LASTEXITCODE -ne 0) { throw "MinGW-Compiler lässt sich nicht starten." }
