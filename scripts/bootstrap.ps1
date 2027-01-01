@@ -169,6 +169,19 @@ $userPresets = [ordered]@{
             cacheVariables = $cacheVariables
         }
     )
+    buildPresets = @(
+        [ordered]@{
+            name = "windows-debug-local"
+            configurePreset = "windows-debug-local"
+        }
+    )
+    testPresets = @(
+        [ordered]@{
+            name = "windows-debug-local"
+            configurePreset = "windows-debug-local"
+            output = [ordered]@{ outputOnFailure = $true }
+        }
+    )
 }
 [System.IO.File]::WriteAllText($userPresetPath, ($userPresets | ConvertTo-Json -Depth 10), [System.Text.UTF8Encoding]::new($false))
 
