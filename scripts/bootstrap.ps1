@@ -105,7 +105,7 @@ if ($LASTEXITCODE -ne 0) { throw "aqtinstall konnte nicht installiert werden." }
 $MingwRoot = Find-MingwRoot $ToolRoot
 if ($Force -or -not $MingwRoot) {
     Write-Step "Ermittle das passende MinGW 15.1 Paket aus dem Qt-Repository"
-    $toolList = & $Python -m aqt list-tool windows desktop 2>&1 | Out-String
+    $toolList = & $Python -m aqt list-tool windows desktop tools_mingw 2>&1 | Out-String
     $variantMatch = [regex]::Match($toolList, "qt\.tools\.win64_mingw1510")
     if (-not $variantMatch.Success) {
         throw "aqt list-tool lieferte kein Qt-MinGW-15.1-Paket. Ausgabe: $toolList"
