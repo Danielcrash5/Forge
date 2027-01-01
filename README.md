@@ -91,6 +91,35 @@ The primary Windows development toolchain is MinGW-w64.
 
 ## Building
 
+### Windows: first-time setup
+
+On a clean Windows x64 machine, install the development prerequisites and build Forge with:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\bootstrap.ps1
+```
+
+The bootstrap script installs Git, CMake, Ninja and Python through WinGet, then installs the Qt 6.12.1 MinGW SDK and its matching MinGW 15.1 compiler into the repository-local `.forge/toolchain/windows/` directory. It generates an ignored `CMakeUserPresets.json`, configures Forge, builds CLI and GUI, and runs CTest.
+
+Requirements: Windows x64, WinGet (App Installer), internet access and enough free disk space for the Qt SDK. No administrator-wide PATH changes are made by the script.
+
+For a CLI-only setup without Qt:
+
+```powershell
+.\scripts\bootstrap.ps1 -SkipGui
+```
+
+To install prerequisites and configure paths without building:
+
+```powershell
+.\scripts\bootstrap.ps1 -SkipBuild
+```
+
+The script is safe to rerun. Use `-Force` to reinstall the local Qt/MinGW components.
+
+### Manual CMake build
+
 The Windows development configuration uses CMake Presets.
 
 ```powershell
