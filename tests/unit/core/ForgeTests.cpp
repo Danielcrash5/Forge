@@ -6,5 +6,5 @@
 
 TEST(ForgeCoreTests, VersionMatchesProjectVersion)
 {
-    EXPECT_EQ(forge::version(), std::string_view{"0.1.0"});
+    EXPECT_EQ(forge::version(), std::string_view{FORGE_EXPECTED_VERSION});
 }
