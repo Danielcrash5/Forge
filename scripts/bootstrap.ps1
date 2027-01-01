@@ -134,13 +134,13 @@ if (-not $SkipGui) {
 if (-not $MingwRoot) { throw "g++.exe wurde nach der Installation nicht gefunden." }
 
 foreach ($tool in @("g++.exe", "gcc.exe", "windres.exe", "ar.exe")) {
-    if (-not (Test-Path (Join-Path $MingwRoot "bin\\$tool"))) {
-        throw "Erforderliches MinGW-Werkzeug fehlt: $MingwRoot\\bin\\$tool"
+    if (-not (Test-Path (Join-Path (Join-Path $MingwRoot "bin") $tool))) {
+        throw "Erforderliches MinGW-Werkzeug fehlt: $MingwRoot\bin\$tool"
     }
 }
 
 Write-Host "MinGW: $MingwRoot"
-& (Join-Path $MingwRoot "bin\\g++.exe") --version
+& (Join-Path (Join-Path $MingwRoot "bin") "g++.exe") --version
 if ($LASTEXITCODE -ne 0) { throw "MinGW-Compiler lässt sich nicht starten." }
 if (-not $SkipGui) { Write-Host "Qt:    $QtRoot" }
 
@@ -154,9 +154,9 @@ $cacheVariables = [ordered]@{
     FORGE_BUILD_GUI = $guiValue
 }
 
-$cacheVariables["FORGE_MINGW_ROOT"] = ($MingwRoot -replace "\\\\", "/")
+$cacheVariables["FORGE_MINGW_ROOT"] = ($MingwRoot -replace "\\", "/")
 if (-not $SkipGui) {
-    $cacheVariables["CMAKE_PREFIX_PATH"] = ($QtRoot -replace "\\\\", "/")
+    $cacheVariables["CMAKE_PREFIX_PATH"] = ($QtRoot -replace "\\", "/")
 }
 
 $userPresets = [ordered]@{
